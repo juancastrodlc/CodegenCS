@@ -58,6 +58,11 @@ function Invoke-MSBuild {
     if ($global:nugetSourcePath.Count -gt 0) {
         $Arguments += "/p:RestoreSources=$($global:nugetSourcePath -join ';')"
     }
+    if ($env:CODEGENCS_SIGN_ASSEMBLIES -match '^(true|false)$') {
+        $Arguments += "/p:SignAssembly=$($env:CODEGENCS_SIGN_ASSEMBLIES)"
+    } elseif ($env:CODEGENCS_SIGN_ASSEMBLIES) {
+        throw "CODEGENCS_SIGN_ASSEMBLIES must be 'true' or 'false'."
+    }
     if ($global:msbuildExe) {
         & $global:msbuildExe @Arguments
     } else {

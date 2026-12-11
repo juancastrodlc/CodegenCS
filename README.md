@@ -1209,6 +1209,21 @@ See example in
 - To generate code based on a REST API, check out [NSwagAdapter Quickstart](https://github.com/Drizin/CodegenCS/tree/master/src/Models/CodegenCS.Models.NSwagAdapter#quickstart)
 - Our [Templates repository (https://github.com/CodegenCS/Templates)](https://github.com/CodegenCS/Templates) contains some **sample fully-functional templates** that you can use, customize, or use as a reference for building your own templates.
 
+## Building and publishing NuGet packages
+
+From `src`, build the release packages and publish them to NuGet.org:
+
+```powershell
+pwsh ./build.ps1 -Configuration Release
+# Set NUGET_API_KEY from a secure environment variable or CI secret.
+pwsh ./publish-nuget.ps1
+```
+
+The publishing script only pushes the CodegenCS packages produced by the release build; it does not push other packages in `packages-local`. Set `NUGET_API_KEY` before running it, or use `-WhatIf` to preview. A different feed can be selected with `-Source`.
+
+For local Debug feeds, `pwsh ./publish-local-debug.ps1 -CertificatePath ./path/to/signing-certificate.pfx` builds unsigned packages in `packages-local/debug-unsigned` and strong-name- and NuGet-signed packages in `packages-local/debug-signed`. If the certificate is password-protected, set `NUGET_SIGNING_CERTIFICATE_PASSWORD`; `-AllowUntrustedRoot` is available for a local signing certificate. Use either output directory as a NuGet source when restoring.
+
+Add `-InstallInGlobalCache` to restore one of those variants into the per-user NuGet global-packages cache. It defaults to `debug-unsigned`; select the other with `-GlobalCacheVariant debug-signed`. The script honors `NUGET_PACKAGES`, otherwise using the platform's standard `.nuget/packages` directory. Since the cache stores one package per ID/version, the selected CodegenCS cache entries are replaced; unrelated packages are left intact.
 
 
 <br/><hr>
